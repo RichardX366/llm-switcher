@@ -1,15 +1,14 @@
 # Strata profile switcher
 
-The switcher uses Python 3.8 or later and runs on the Linux host that manages
-`strata.service`. It uses only the Python standard library.
-
 Open [strata-switcher.html](strata-switcher.html) directly in a browser to preview
 the page. The preview shows a sample boot default and disables the action
 buttons. The server uses the same file with live values and enabled buttons.
 
-On the Strata host, stop any foreground copy of the switcher with `Ctrl+C`
-to free port 9000. Then install and enable the switcher's systemd service
-from this directory.
+## Installation
+
+Run these commands from this directory on the Linux host that manages
+`strata.service`. Stop any foreground copy of the switcher with `Ctrl+C`
+first to free port 9000.
 
 ```sh
 sudo install -m 0755 server.py /usr/local/sbin/strata-switcher.py
@@ -21,6 +20,8 @@ sudo systemctl enable --now strata-switcher.service
 
 This starts the switcher now and enables it at boot. Check it with
 `systemctl status strata-switcher.service`.
+
+## Usage
 
 Open [http://127.0.0.1:9000/](http://127.0.0.1:9000/). For access from another
 machine, forward the port over SSH and open the same URL on that machine.
@@ -43,3 +44,21 @@ systemd starts it at boot.
 ```sh
 sudo systemctl enable strata.service
 ```
+
+## Cleanup
+
+On the Strata host, stop and disable the switcher, remove its installed files
+and runtime profile override, then reload systemd.
+
+```sh
+sudo systemctl disable --now strata-switcher.service
+sudo rm -f /etc/systemd/system/strata-switcher.service \
+  /usr/local/sbin/strata-switcher.py \
+  /usr/local/sbin/strata-switcher.html \
+  /run/systemd/system/strata.service.d/99-strata-switcher.conf
+sudo systemctl daemon-reload
+```
+
+The saved boot default stays in `/etc/systemd/system/strata.service` and
+applies the next time Strata starts. To switch to it immediately, restart
+Strata with `sudo systemctl restart strata.service`.
