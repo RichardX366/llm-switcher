@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strata profile switcher</title>
+<style>
+  :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif;
+    color: #172531; background: #edf2f4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: clamp(1rem, 6vw, 5rem) 1rem; }
+  main { max-width: 36rem; margin: auto; padding: clamp(1.25rem, 5vw, 2.5rem);
+    background: white; border: 1px solid #d5e0e5; border-radius: 1rem; }
+  h1 { margin: 0 0 1.5rem; font-size: clamp(1.5rem, 5vw, 2rem);
+    letter-spacing: -.035em; }
+  dl { margin: 0 0 1.5rem; background: #f1f6f7; border-radius: .5rem;
+    padding: .75rem 1rem; }
+  dl div { display: flex; justify-content: space-between; flex-wrap: wrap;
+    gap: .125rem 1rem; padding: .25rem 0; }
+  dd { margin: 0; font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+  label { display: block; font-weight: 650; margin-bottom: .4rem; }
+  select, button { font: inherit; border-radius: .5rem; }
+  select { width: 100%; padding: .7rem; border: 1px solid #8298a3;
+    background: white; color: inherit; }
+  .actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1rem; }
+  button { cursor: pointer; border: 1px solid #126559; background: #126559;
+    color: white; padding: .65rem .9rem; font-weight: 650; }
+  button:hover { background: #0b4f45; }
+  button.secondary { color: #125b50; background: white; }
+  button.secondary:hover { background: #e9f4f0; }
+  :focus-visible { outline: 3px solid #147acc; outline-offset: 3px; }
+  .help { color: #435760; font-size: .9rem; margin: 1rem 0 0; }
+  .notice { padding: .75rem 1rem; border-radius: .5rem; background: #e4f4ee; }
+  .error { background: #fce9e7; overflow-wrap: anywhere; }
+</style>
+</head>
+<body><main>
+<h1>Strata profile switcher</h1>
+<!-- slot:notice --><p class="notice">Static preview</p><!-- /slot -->
+<dl>
+  <div><dt>Boot default</dt><dd><!-- slot:default -->qwen4-35b-a3b<!-- /slot --></dd></div>
+  <div><dt>Override for this boot</dt><dd><!-- slot:override -->None<!-- /slot --></dd></div>
+</dl>
+<form method="post" action="/">
+  <!-- slot:token --><!-- /slot -->
+  <label for="profile">Profile</label>
+  <select id="profile" name="profile" required>
+    <!-- slot:options -->
+    <option value="qwen4-35b-a3b" selected>qwen4-35b-a3b</option>
+    <option value="muse-glimmer-1-5-30b">muse-glimmer-1-5-30b</option>
+    <!-- /slot -->
+  </select>
+  <div class="actions">
+    <button data-preview disabled type="submit" name="action" value="load">Load profile</button>
+    <button data-preview disabled type="submit" name="action" value="default" class="secondary">Set boot default</button>
+  </div>
+  <p class="help">Loading restarts Strata. Setting the boot default saves your
+  choice without restarting the running service.</p>
+</form>
+</main></body>
+</html>
