@@ -23,12 +23,10 @@ This starts the switcher now and enables it at boot. Check it with
 
 ## Usage
 
-Open [http://127.0.0.1:9000/](http://127.0.0.1:9000/). For access from another
-machine, forward the port over SSH and open the same URL on that machine.
-
-```sh
-ssh -N -L 9000:127.0.0.1:9000 richard@STRATA_HOST
-```
+The switcher listens on all IPv4 interfaces on port 9000. On the Strata host,
+open [http://127.0.0.1:9000/](http://127.0.0.1:9000/). From another device, use
+the host's reachable IPv4 address or hostname on port 9000, including its
+Tailscale IP or MagicDNS name.
 
 - **Load profile** applies the selection through a runtime systemd drop-in
   and restarts Strata. The override lasts until the host reboots. If the
@@ -53,6 +51,7 @@ and runtime profile override, then reload systemd.
 ```sh
 sudo systemctl disable --now strata-switcher.service
 sudo rm -f /etc/systemd/system/strata-switcher.service \
+  /etc/strata-switcher.conf \
   /usr/local/sbin/strata-switcher.py \
   /usr/local/sbin/strata-switcher.html \
   /run/systemd/system/strata.service.d/99-strata-switcher.conf

@@ -132,9 +132,6 @@ class ProfileHandler(BaseHTTPRequestHandler):
         super().setup()
 
     def check_route(self):
-        if self.headers.get("Host") not in ("localhost:9000", "127.0.0.1:9000"):
-            self.send_error(400, "Use localhost:9000.")
-            return False
         if self.path != "/":
             self.send_error(404)
             return False
@@ -222,8 +219,8 @@ class ProfileHandler(BaseHTTPRequestHandler):
 def main():
     if not hasattr(os, "geteuid") or os.geteuid() != 0:
         raise SystemExit("Run this server as root on the Strata systemd host.")
-    with ThreadingHTTPServer(("127.0.0.1", 9000), ProfileHandler) as server:
-        print("Strata profile switcher at http://127.0.0.1:9000", flush=True)
+    with ThreadingHTTPServer(("0.0.0.0", 9000), ProfileHandler) as server:
+        print("Strata profile switcher listening on all IPv4 interfaces at port 9000", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
