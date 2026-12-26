@@ -7,11 +7,20 @@ Open [strata-switcher.html](strata-switcher.html) directly in a browser to previ
 the page. The preview shows a sample boot default and disables the action
 buttons. The server uses the same file with live values and enabled buttons.
 
+On the Strata host, stop any foreground copy of the switcher with `Ctrl+C`
+to free port 9000. Then install and enable the switcher's systemd service
+from this directory.
+
 ```sh
 sudo install -m 0755 server.py /usr/local/sbin/strata-switcher.py
 sudo install -m 0644 strata-switcher.html /usr/local/sbin/strata-switcher.html
-sudo python3 /usr/local/sbin/strata-switcher.py
+sudo install -m 0644 strata-switcher.service /etc/systemd/system/strata-switcher.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now strata-switcher.service
 ```
+
+This starts the switcher now and enables it at boot. Check it with
+`systemctl status strata-switcher.service`.
 
 Open [http://127.0.0.1:9000/](http://127.0.0.1:9000/). For access from another
 machine, forward the port over SSH and open the same URL on that machine.
