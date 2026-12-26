@@ -35,6 +35,8 @@ Tailscale IP or MagicDNS name.
 - **Set boot default** writes the unit to `/etc/systemd/system/strata.service`
   without restarting Strata. An override applied by **Load profile** remains
   in effect until reboot.
+- **Shut down host** asks for browser confirmation, then powers off the entire
+  Strata host.
 
 If this is a new Strata unit, enable it once after saving a default so
 systemd starts it at boot.

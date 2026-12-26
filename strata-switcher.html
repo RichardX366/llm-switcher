@@ -28,6 +28,10 @@
   button:hover { background: #0b4f45; }
   button.secondary { color: #125b50; background: white; }
   button.secondary:hover { background: #e9f4f0; }
+  #shutdown-form { border-top: 1px solid #d5e0e5; margin-top: 1.5rem; padding-top: 1rem; }
+  button.danger { border-color: #ad2c2b; background: #ad2c2b; }
+  button.danger:hover { background: #8e2423; }
+  button:disabled { cursor: default; opacity: .65; }
   :focus-visible { outline: 3px solid #147acc; outline-offset: 3px; }
   .help { color: #435760; font-size: .9rem; margin: 1rem 0 0; }
   .notice { padding: .75rem 1rem; border-radius: .5rem; background: #e4f4ee; }
@@ -57,5 +61,22 @@
   <p class="help">Loading restarts Strata. Setting the boot default saves your
   choice without restarting the running service.</p>
 </form>
+<form id="shutdown-form" method="post" action="/">
+  <!-- slot:token --><!-- /slot -->
+  <button id="shutdown-button" type="submit" name="action" value="shutdown" class="danger" disabled>
+    Shut down host
+  </button>
+</form>
+<script data-shutdown-confirm>
+  const shutdownForm = document.getElementById("shutdown-form");
+  if (shutdownForm.elements.namedItem("token")) {
+    shutdownForm.addEventListener("submit", (event) => {
+      if (!window.confirm("Shut down the Strata host? This will stop Strata and the profile switcher.")) {
+        event.preventDefault();
+      }
+    });
+    document.getElementById("shutdown-button").disabled = false;
+  }
+</script>
 </main></body>
 </html>

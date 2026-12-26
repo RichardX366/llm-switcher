@@ -157,6 +157,7 @@ class ProfileHandler(BaseHTTPRequestHandler):
             style = "notice error" if status >= 400 else "notice"
             role = "alert" if status >= 400 else "status"
             notice = f'<p class="{style}" role="{role}">{escape(message)}</p>'
+        script_nonce = secrets.token_urlsafe(24)
         slots = {
             "default": escape(default or "Not set"),
             "override": escape(override or "None"),
@@ -165,14 +166,16 @@ class ProfileHandler(BaseHTTPRequestHandler):
             "notice": notice,
         }
         page = PAGE_SLOTS.sub(lambda match: slots[match[1]], PAGE)
-        body = page.replace("<button data-preview disabled ", "<button ").encode()
+        page = page.replace("<button data-preview disabled ", "<button ")
+        body = page.replace("<script data-shutdown-confirm>", f'<script nonce="{script_nonce}">').encode()
         self.send_response(status)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header(
             "Content-Security-Policy",
-            "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'",
+            f"default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-{script_nonce}'; "
+            "form-action 'self'; frame-ancestors 'none'",
         )
         self.end_headers()
         self.wfile.write(body)
@@ -198,15 +201,21 @@ class ProfileHandler(BaseHTTPRequestHandler):
             )
             (token,) = fields["token"]
             (action,) = fields["action"]
-            (profile,) = fields["profile"]
+            profile = None
+            if action != "shutdown":
+                (profile,) = fields["profile"]
         except (KeyError, ValueError):
-            self.send_error(400, "Invalid profile form.")
+            self.send_error(400, "Invalid form.")
             return
         if not hmac.compare_digest(token.encode(), self.form_token.encode()):
             self.send_error(403, "Reload the profile page and try again.")
             return
         try:
-            message = change_profile(action, profile)
+            if action == "shutdown":
+                systemctl("poweroff")
+                message = "Shutdown requested."
+            else:
+                message = change_profile(action, profile)
         except ValueError as error:
             self.show_page(400, str(error))
         except (OSError, RuntimeError, subprocess.SubprocessError) as error:
